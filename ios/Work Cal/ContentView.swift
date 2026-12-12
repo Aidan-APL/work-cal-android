@@ -944,7 +944,7 @@ struct SettingsSheet: View {
                 HStack(spacing: 8) {
                     Image(systemName: SharedStore.isShared ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                         .foregroundColor(SharedStore.isShared ? Color(hex: "34c759") : Color(hex: "ff9f0a"))
-                    Text(SharedStore.isShared ? "Widgets connected" : "Widgets can't see your data. Reinstall with Sideloadly or AltStore.")
+                    Text(SharedStore.isShared ? "Widgets connected · \(SharedStore.groupID)" : "Widgets can't see your data (no App Group).")
                         .font(.system(size: 12))
                         .foregroundColor(theme.textSecondary)
                 }

@@ -106,12 +106,38 @@ extension View {
     }
 }
 
+/// Shows the widget, or a "set up" card if the widget can't see the app's data.
+struct Connected<Content: View>: View {
+    let d: WidgetData
+    @ViewBuilder let content: () -> Content
+    var body: some View {
+        if d.connected {
+            content()
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 18))
+                    .foregroundStyle(Color(hex: "ff9f0a"))
+                Spacer(minLength: 0)
+                Text("Open Work Cal")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(d.fg)
+                Text("This widget can't see your rota yet. Open the app once, then come back.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(d.muted)
+                    .minimumScaleFactor(0.8)
+            }
+            .card(d)
+        }
+    }
+}
+
 // MARK: - 1. Today (small)
 
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "TodayWidget", provider: WorkCalProvider()) { entry in
-            TodayView(d: entry.data)
+            Connected(d: entry.data) { TodayView(d: entry.data) }
         }
         .configurationDisplayName("Today")
         .description("Work day or day off, and when your next shift is.")
@@ -176,7 +202,7 @@ struct TodayView: View {
 struct PaydayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PaydayWidget", provider: WorkCalProvider()) { entry in
-            PaydayView(d: entry.data)
+            Connected(d: entry.data) { PaydayView(d: entry.data) }
         }
         .configurationDisplayName("Payday")
         .description("Countdown to payday on the 18th.")
@@ -232,7 +258,7 @@ struct PaydayView: View {
 struct HolidayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "HolidayWidget", provider: WorkCalProvider()) { entry in
-            HolidayView(d: entry.data)
+            Connected(d: entry.data) { HolidayView(d: entry.data) }
         }
         .configurationDisplayName("Holidays left")
         .description("How much of your holiday allowance is left.")
@@ -284,7 +310,7 @@ struct HolidayView: View {
 struct WeekWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "WeekWidget", provider: WorkCalProvider()) { entry in
-            WeekView(d: entry.data)
+            Connected(d: entry.data) { WeekView(d: entry.data) }
         }
         .configurationDisplayName("Next 7 days")
         .description("Your shifts for the coming week.")
@@ -375,7 +401,7 @@ struct ChangeMonthIntent: AppIntent {
 struct MonthWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "MonthWidget", provider: WorkCalProvider()) { entry in
-            MonthView(d: entry.data)
+            Connected(d: entry.data) { MonthView(d: entry.data) }
         }
         .configurationDisplayName("Month")
         .description("This month's rota at a glance. Tap ‹ › to change month.")

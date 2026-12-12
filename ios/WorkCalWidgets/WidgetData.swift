@@ -9,6 +9,8 @@ struct WidgetData {
     let workHex: String
     let allowance: Int
     let monthOffset: Int
+    /// False when the widget can't see the app's data (wrong or missing App Group).
+    let connected: Bool
 
     static let monthOffsetKey = "widgetMonthOffset"
 
@@ -28,7 +30,8 @@ struct WidgetData {
             light: d.bool(forKey: "isLightMode"),
             workHex: d.string(forKey: "workColorHex") ?? "34c759",
             allowance: max(1, (d.object(forKey: "holidayAllowance") as? Int) ?? 18),
-            monthOffset: d.integer(forKey: monthOffsetKey)
+            monthOffset: d.integer(forKey: monthOffsetKey),
+            connected: SharedStore.hasAppData
         )
     }
 

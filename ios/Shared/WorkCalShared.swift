@@ -22,16 +22,24 @@ enum SharedStore {
 
     private static let savedKeys = [notesKey, "isLightMode", "workColorHex", "fontSize", "cellSize", "swapped", "holidayAllowance"]
 
+    private static let setupKey = "migratedToAppGroup"
+
+    /// True when the app has already set up its data in the shared group (the widgets check this).
+    static var hasAppData: Bool { isShared && defaults.bool(forKey: setupKey) }
+
     private static func resolveGroupID() -> String {
         let fm = FileManager.default
-        if fm.containerURL(forSecurityApplicationGroupIdentifier: defaultGroupID) != nil { return defaultGroupID }
-        // Sorted, so the app and the widgets pick the same one when a signer (e.g. Signulous)
-        // grants several groups with its own names.
-        let groups = Array(Set(signedAppGroups())).sorted()
-        // Prefer a group that's clearly this app's, then any group this copy can open.
-        let ordered = groups.filter { $0.localizedCaseInsensitiveContains("work-cal") } + groups
-        for g in ordered where fm.containerURL(forSecurityApplicationGroupIdentifier: g) != nil { return g }
-        return defaultGroupID
+        // Every group this copy may use, in the same order in the app and the widgets.
+        var seen = Set<String>()
+        let candidates = ([defaultGroupID] + signedAppGroups().sorted()).filter { seen.insert($0).inserted }
+        let usable = candidates.filter { fm.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil }
+        // Signers such as Signulous grant several groups with their own names, and the app and
+        // the widgets may not list them the same way. Whichever group already holds the app's
+        // data wins, so the widgets always end up reading the same place the app writes to.
+        if let withData = usable.first(where: { UserDefaults(suiteName: $0)?.bool(forKey: setupKey) == true }) {
+            return withData
+        }
+        return usable.first(where: { $0.localizedCaseInsensitiveContains("work-cal") }) ?? usable.first ?? defaultGroupID
     }
 
     /// The App Groups this copy was signed with: AltStore lists them in Info.plist, and every
@@ -58,7 +66,7 @@ enum SharedStore {
     /// and from a sideloaded copy that saved them while it couldn't reach the group.
     static func migrateIfNeeded() {
         let shared = defaults
-        guard shared !== UserDefaults.standard, !shared.bool(forKey: "migratedToAppGroup") else { return }
+        guard shared !== UserDefaults.standard, !shared.bool(forKey: setupKey) else { return }
         var sources: [UserDefaults] = []
         if groupID != defaultGroupID, let stranded = UserDefaults(suiteName: defaultGroupID) {
             sources.append(stranded) // newer, so it goes first
@@ -69,7 +77,7 @@ enum SharedStore {
                 shared.set(value, forKey: key)
             }
         }
-        shared.set(true, forKey: "migratedToAppGroup")
+        shared.set(true, forKey: setupKey)
     }
 
     static func loadNotes() -> [String: String] {
