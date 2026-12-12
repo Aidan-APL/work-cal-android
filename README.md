@@ -6,7 +6,8 @@ Android version of the Work Cal rota calendar. It's written in Kotlin and Jetpac
 - **Swap Rota** flips which week you're working.
 - UK bank holidays (England & Wales, 2025–2027). They're only marked on work days.
 - Payday is marked on the 18th of each month.
-- Tap any day to add a note. Use the 🏖️ Holiday button to book a day off; it counts against your holiday allowance.
+- Tap any day to add a note.
+- Use the 🏖️ Holiday button to mark a day off; it counts against your holiday allowance you have set up.
 - Settings: light or dark mode, number size, cell size and work-day colour.
 
 ## Installing on Android
