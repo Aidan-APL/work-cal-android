@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.aaiddan.workcal.widget.WidgetUpdater
 import org.json.JSONObject
 import java.time.LocalDate
 
@@ -18,8 +19,12 @@ const val HOLIDAY_PREFIX = "🏖️ Holiday"
  * Every change is written straight to SharedPreferences.
  */
 class AppState(context: Context) {
+    private val appContext: Context = context.applicationContext
     private val prefs: SharedPreferences =
-        context.getSharedPreferences("workcal", Context.MODE_PRIVATE)
+        appContext.getSharedPreferences("workcal", Context.MODE_PRIVATE)
+
+    /** Redraw home-screen widgets after anything they show has changed. */
+    private fun widgetsChanged() = WidgetUpdater.refresh(appContext)
 
     // ---- Notes (key = "yyyy-MM-dd") ----
     val notes = mutableStateMapOf<String, String>()
@@ -43,6 +48,7 @@ class AppState(context: Context) {
         val json = JSONObject()
         notes.forEach { (key, value) -> json.put(key, value) }
         prefs.edit().putString(KEY_NOTES, json.toString()).apply()
+        widgetsChanged()
     }
 
     val holidaysUsed: Int get() = notes.values.count { it.startsWith(HOLIDAY_PREFIX) }
@@ -51,12 +57,12 @@ class AppState(context: Context) {
     private var _isLightMode by mutableStateOf(prefs.getBoolean("isLightMode", false))
     var isLightMode: Boolean
         get() = _isLightMode
-        set(v) { _isLightMode = v; prefs.edit().putBoolean("isLightMode", v).apply() }
+        set(v) { _isLightMode = v; prefs.edit().putBoolean("isLightMode", v).apply(); widgetsChanged() }
 
     private var _workColorHex by mutableStateOf(prefs.getString("workColorHex", "34c759") ?: "34c759")
     var workColorHex: String
         get() = _workColorHex
-        set(v) { _workColorHex = v; prefs.edit().putString("workColorHex", v).apply() }
+        set(v) { _workColorHex = v; prefs.edit().putString("workColorHex", v).apply(); widgetsChanged() }
 
     private var _fontSize by mutableDoubleStateOf(prefs.getFloat("fontSize", 15f).toDouble())
     var fontSize: Double
@@ -71,12 +77,12 @@ class AppState(context: Context) {
     private var _swapped by mutableStateOf(prefs.getBoolean("swapped", false))
     var swapped: Boolean
         get() = _swapped
-        set(v) { _swapped = v; prefs.edit().putBoolean("swapped", v).apply() }
+        set(v) { _swapped = v; prefs.edit().putBoolean("swapped", v).apply(); widgetsChanged() }
 
     private var _holidayAllowance by mutableIntStateOf(prefs.getInt("holidayAllowance", 18))
     var holidayAllowance: Int
         get() = _holidayAllowance
-        set(v) { _holidayAllowance = v; prefs.edit().putInt("holidayAllowance", v).apply() }
+        set(v) { _holidayAllowance = v; prefs.edit().putInt("holidayAllowance", v).apply(); widgetsChanged() }
 
     companion object {
         private const val KEY_NOTES = "calendarNotes"

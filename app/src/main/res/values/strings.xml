@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">Work Cal</string>
+    <string name="widget_today_name">Today</string>
+    <string name="widget_today_desc">Work day or day off, and when your next shift is</string>
+    <string name="widget_payday_name">Payday</string>
+    <string name="widget_payday_desc">Countdown to payday on the 18th</string>
+    <string name="widget_holiday_name">Holidays left</string>
+    <string name="widget_holiday_desc">How much of your holiday allowance is left</string>
+    <string name="widget_week_name">Next 7 days</string>
+    <string name="widget_week_desc">Your shifts for the coming week</string>
+    <string name="widget_month_name">Month</string>
+    <string name="widget_month_desc">This month’s rota at a glance</string>
 </resources>

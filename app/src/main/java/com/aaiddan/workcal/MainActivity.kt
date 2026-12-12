@@ -11,11 +11,14 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import com.aaiddan.workcal.widget.WidgetUpdater
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Opening the app also brings widgets up to date (e.g. after midnight).
+        WidgetUpdater.refresh(this)
 
         setContent {
             val state = remember { AppState(applicationContext) }
