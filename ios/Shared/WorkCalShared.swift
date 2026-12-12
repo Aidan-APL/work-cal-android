@@ -25,7 +25,9 @@ enum SharedStore {
     private static func resolveGroupID() -> String {
         let fm = FileManager.default
         if fm.containerURL(forSecurityApplicationGroupIdentifier: defaultGroupID) != nil { return defaultGroupID }
-        let groups = signedAppGroups()
+        // Sorted, so the app and the widgets pick the same one when a signer (e.g. Signulous)
+        // grants several groups with its own names.
+        let groups = Array(Set(signedAppGroups())).sorted()
         // Prefer a group that's clearly this app's, then any group this copy can open.
         let ordered = groups.filter { $0.localizedCaseInsensitiveContains("work-cal") } + groups
         for g in ordered where fm.containerURL(forSecurityApplicationGroupIdentifier: g) != nil { return g }
