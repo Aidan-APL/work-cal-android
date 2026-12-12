@@ -8,6 +8,8 @@ struct WorkCalendarApp: App {
     init() {
         // Move notes and settings from older versions into the App Group the widgets read.
         SharedStore.migrateIfNeeded()
+        // Save a copy for the widgets straight away, in case they can only read the keychain.
+        SharedStore.publishAndReload()
     }
 
     var body: some Scene {
@@ -16,7 +18,7 @@ struct WorkCalendarApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
-                WidgetCenter.shared.reloadAllTimelines()
+                SharedStore.publishAndReload()
             }
         }
     }

@@ -9,7 +9,7 @@ struct WidgetData {
     let workHex: String
     let allowance: Int
     let monthOffset: Int
-    /// False when the widget can't see the app's data (wrong or missing App Group).
+    /// False when the widget can't read the app's settings and is using its own Edit Widget settings.
     let connected: Bool
 
     static let monthOffsetKey = "widgetMonthOffset"
@@ -21,17 +21,45 @@ struct WidgetData {
         return c
     }()
 
-    static func load(now: Date = Date()) -> WidgetData {
-        let d = SharedStore.defaults
+    /// Reads the app's settings: from the App Group if the widget has it, otherwise from the
+    /// keychain copy the app saves, otherwise from this widget's own Edit Widget settings.
+    static func load(now: Date = Date(), config: WorkCalWidgetConfig? = nil) -> WidgetData {
+        let today = cal.startOfDay(for: now)
+        let offset = SharedStore.defaults.integer(forKey: monthOffsetKey)
+        if SharedStore.hasAppData {
+            let d = SharedStore.defaults
+            return WidgetData(
+                today: today,
+                notes: SharedStore.loadNotes(),
+                swapped: d.bool(forKey: "swapped"),
+                light: d.bool(forKey: "isLightMode"),
+                workHex: d.string(forKey: "workColorHex") ?? "34c759",
+                allowance: max(1, (d.object(forKey: "holidayAllowance") as? Int) ?? 18),
+                monthOffset: offset,
+                connected: true
+            )
+        }
+        if let snap = SharedStore.readSnapshot() {
+            return WidgetData(
+                today: today,
+                notes: snap.notes,
+                swapped: snap.swapped,
+                light: snap.isLightMode,
+                workHex: snap.workColorHex,
+                allowance: max(1, snap.holidayAllowance),
+                monthOffset: offset,
+                connected: true
+            )
+        }
         return WidgetData(
-            today: cal.startOfDay(for: now),
-            notes: SharedStore.loadNotes(),
-            swapped: d.bool(forKey: "swapped"),
-            light: d.bool(forKey: "isLightMode"),
-            workHex: d.string(forKey: "workColorHex") ?? "34c759",
-            allowance: max(1, (d.object(forKey: "holidayAllowance") as? Int) ?? 18),
-            monthOffset: d.integer(forKey: monthOffsetKey),
-            connected: SharedStore.hasAppData
+            today: today,
+            notes: [:],
+            swapped: config?.swapped ?? false,
+            light: config?.lightMode ?? false,
+            workHex: "34c759",
+            allowance: 18,
+            monthOffset: offset,
+            connected: false
         )
     }
 

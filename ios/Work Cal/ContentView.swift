@@ -61,7 +61,7 @@ class CalendarStore: ObservableObject {
 
     private func save() {
         SharedStore.saveNotes(notes)
-        WidgetCenter.shared.reloadAllTimelines()
+        SharedStore.publishAndReload()
     }
 
     private func load() {
@@ -124,10 +124,10 @@ struct ContentView: View {
                 notesListView
             }
         }
-        .onChange(of: swapped) { WidgetCenter.shared.reloadAllTimelines() }
-        .onChange(of: holidayAllowance) { WidgetCenter.shared.reloadAllTimelines() }
-        .onChange(of: theme.isLightMode) { WidgetCenter.shared.reloadAllTimelines() }
-        .onChange(of: theme.workColorHex) { WidgetCenter.shared.reloadAllTimelines() }
+        .onChange(of: swapped) { SharedStore.publishAndReload() }
+        .onChange(of: holidayAllowance) { SharedStore.publishAndReload() }
+        .onChange(of: theme.isLightMode) { SharedStore.publishAndReload() }
+        .onChange(of: theme.workColorHex) { SharedStore.publishAndReload() }
         .sheet(isPresented: $showNoteSheet) {
             if let date = selectedDate {
                 NoteSheet(date: date, store: store, theme: theme)
@@ -940,15 +940,16 @@ struct SettingsSheet: View {
 
                 Spacer()
 
-                // Shows whether the home-screen widgets can see the app's notes and settings.
-                HStack(spacing: 8) {
-                    Image(systemName: SharedStore.isShared ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                        .foregroundColor(SharedStore.isShared ? Color(hex: "34c759") : Color(hex: "ff9f0a"))
-                    Text(SharedStore.isShared ? "Widgets connected · \(SharedStore.groupID)" : "Widgets can't see your data (no App Group).")
-                        .font(.system(size: 12))
-                        .foregroundColor(theme.textSecondary)
+                // How the home-screen widgets get the app's settings (useful if they look wrong).
+                VStack(spacing: 3) {
+                    let g = SharedStore.groupSummary
+                    Text("Widget sharing · App Group: \(SharedStore.isShared ? "yes" : "no") (\(g.usable)/\(g.listed)) · Keychain: \(SharedStore.lastKeychainSave ? "yes" : "no")")
+                    Text("If a widget looks wrong, long-press it › Edit Widget.")
                 }
-                .frame(maxWidth: .infinity, alignment: .center)
+                .font(.system(size: 11))
+                .foregroundColor(theme.textMuted)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
 
                 Button("Done") { dismiss() }
                     .font(.system(size: 15, weight: .bold))

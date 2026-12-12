@@ -15,6 +15,19 @@ struct WorkCalWidgetsBundle: WidgetBundle {
     }
 }
 
+// MARK: - Edit Widget settings (only used if the widget can't read the app)
+
+struct WorkCalWidgetConfig: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "Work Cal"
+    static var description = IntentDescription("Only used if this widget can't read your settings from the app.")
+
+    @Parameter(title: "Swap Rota", default: false)
+    var swapped: Bool
+
+    @Parameter(title: "Light mode", default: false)
+    var lightMode: Bool
+}
+
 // MARK: - Timeline (shared by every widget)
 
 struct WorkCalEntry: TimelineEntry {
@@ -22,21 +35,21 @@ struct WorkCalEntry: TimelineEntry {
     let data: WidgetData
 }
 
-struct WorkCalProvider: TimelineProvider {
+struct WorkCalProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> WorkCalEntry {
         WorkCalEntry(date: Date(), data: .load())
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (WorkCalEntry) -> Void) {
-        completion(WorkCalEntry(date: Date(), data: .load()))
+    func snapshot(for configuration: WorkCalWidgetConfig, in context: Context) async -> WorkCalEntry {
+        WorkCalEntry(date: Date(), data: .load(config: configuration))
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<WorkCalEntry>) -> Void) {
+    func timeline(for configuration: WorkCalWidgetConfig, in context: Context) async -> Timeline<WorkCalEntry> {
         let now = Date()
-        let entry = WorkCalEntry(date: now, data: .load(now: now))
+        let entry = WorkCalEntry(date: now, data: .load(now: now, config: configuration))
         // Redraw just after midnight so "today" moves on. The app also refreshes widgets whenever you change something.
         let midnight = WidgetData.cal.date(byAdding: .day, value: 1, to: WidgetData.cal.startOfDay(for: now))!
-        completion(Timeline(entries: [entry], policy: .after(midnight.addingTimeInterval(60))))
+        return Timeline(entries: [entry], policy: .after(midnight.addingTimeInterval(60)))
     }
 }
 
@@ -106,12 +119,14 @@ extension View {
     }
 }
 
-/// Shows the widget, or a "set up" card if the widget can't see the app's data.
+/// Shows the widget. The Holidays widget needs the app's data, so if the widget can't read it,
+/// it shows a card explaining what to do instead of made-up numbers.
 struct Connected<Content: View>: View {
     let d: WidgetData
+    var needsAppData = false
     @ViewBuilder let content: () -> Content
     var body: some View {
-        if d.connected {
+        if d.connected || !needsAppData {
             content()
         } else {
             VStack(alignment: .leading, spacing: 6) {
@@ -122,7 +137,7 @@ struct Connected<Content: View>: View {
                 Text("Open Work Cal")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(d.fg)
-                Text("This widget can't see your rota yet. Open the app once, then come back.")
+                Text("This widget can't read your holidays from the app.")
                     .font(.system(size: 12))
                     .foregroundStyle(d.muted)
                     .minimumScaleFactor(0.8)
@@ -136,7 +151,7 @@ struct Connected<Content: View>: View {
 
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "TodayWidget", provider: WorkCalProvider()) { entry in
+        AppIntentConfiguration(kind: "TodayWidget", intent: WorkCalWidgetConfig.self, provider: WorkCalProvider()) { entry in
             Connected(d: entry.data) { TodayView(d: entry.data) }
         }
         .configurationDisplayName("Today")
@@ -201,7 +216,7 @@ struct TodayView: View {
 
 struct PaydayWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "PaydayWidget", provider: WorkCalProvider()) { entry in
+        AppIntentConfiguration(kind: "PaydayWidget", intent: WorkCalWidgetConfig.self, provider: WorkCalProvider()) { entry in
             Connected(d: entry.data) { PaydayView(d: entry.data) }
         }
         .configurationDisplayName("Payday")
@@ -257,8 +272,8 @@ struct PaydayView: View {
 
 struct HolidayWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "HolidayWidget", provider: WorkCalProvider()) { entry in
-            Connected(d: entry.data) { HolidayView(d: entry.data) }
+        AppIntentConfiguration(kind: "HolidayWidget", intent: WorkCalWidgetConfig.self, provider: WorkCalProvider()) { entry in
+            Connected(d: entry.data, needsAppData: true) { HolidayView(d: entry.data) }
         }
         .configurationDisplayName("Holidays left")
         .description("How much of your holiday allowance is left.")
@@ -309,7 +324,7 @@ struct HolidayView: View {
 
 struct WeekWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "WeekWidget", provider: WorkCalProvider()) { entry in
+        AppIntentConfiguration(kind: "WeekWidget", intent: WorkCalWidgetConfig.self, provider: WorkCalProvider()) { entry in
             Connected(d: entry.data) { WeekView(d: entry.data) }
         }
         .configurationDisplayName("Next 7 days")
@@ -400,7 +415,7 @@ struct ChangeMonthIntent: AppIntent {
 
 struct MonthWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "MonthWidget", provider: WorkCalProvider()) { entry in
+        AppIntentConfiguration(kind: "MonthWidget", intent: WorkCalWidgetConfig.self, provider: WorkCalProvider()) { entry in
             Connected(d: entry.data) { MonthView(d: entry.data) }
         }
         .configurationDisplayName("Month")
