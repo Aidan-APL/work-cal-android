@@ -6,19 +6,64 @@ import SwiftUI
 // MARK: - Shared storage (App Group)
 // The app and the widgets can only see the same saved data through an App Group.
 enum SharedStore {
-    static let groupID = "group.com.aaiddan.Work-cal"
+    /// The App Group set in Xcode. Sideloading tools (Sideloadly, AltStore) re-sign the app with
+    /// your own Apple ID and often rename this group, so the one actually used is worked out below.
+    static let defaultGroupID = "group.com.aaiddan.Work-cal"
+    static let groupID: String = resolveGroupID()
     static let defaults: UserDefaults = UserDefaults(suiteName: groupID) ?? .standard
+
+    /// True when this copy of the app really has the App Group, so the widgets can see its data.
+    static var isShared: Bool {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID) != nil
+    }
 
     static let notesKey = "calendarNotes"
     static let holidayPrefix = "🏖️ Holiday"
 
-    /// Copies notes and settings saved by older versions (before widgets) into the App Group, once.
+    private static let savedKeys = [notesKey, "isLightMode", "workColorHex", "fontSize", "cellSize", "swapped", "holidayAllowance"]
+
+    private static func resolveGroupID() -> String {
+        let fm = FileManager.default
+        if fm.containerURL(forSecurityApplicationGroupIdentifier: defaultGroupID) != nil { return defaultGroupID }
+        let groups = signedAppGroups()
+        // Prefer a group that's clearly this app's, then any group this copy can open.
+        let ordered = groups.filter { $0.localizedCaseInsensitiveContains("work-cal") } + groups
+        for g in ordered where fm.containerURL(forSecurityApplicationGroupIdentifier: g) != nil { return g }
+        return defaultGroupID
+    }
+
+    /// The App Groups this copy was signed with: AltStore lists them in Info.plist, and every
+    /// sideloaded copy carries them in its embedded.mobileprovision.
+    private static func signedAppGroups() -> [String] {
+        var result: [String] = []
+        if let alt = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] {
+            result += alt
+        }
+        if let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+           let data = try? Data(contentsOf: url),
+           let start = data.range(of: Data("<?xml".utf8)),
+           let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.endIndex),
+           let plist = try? PropertyListSerialization.propertyList(
+               from: data.subdata(in: start.lowerBound..<end.upperBound), format: nil) as? [String: Any],
+           let entitlements = plist["Entitlements"] as? [String: Any],
+           let groups = entitlements["com.apple.security.application-groups"] as? [String] {
+            result += groups
+        }
+        return result.filter { $0.hasPrefix("group.") && !$0.contains("*") }
+    }
+
+    /// Copies notes and settings into the App Group, once: from older versions (before widgets),
+    /// and from a sideloaded copy that saved them while it couldn't reach the group.
     static func migrateIfNeeded() {
         let shared = defaults
         guard shared !== UserDefaults.standard, !shared.bool(forKey: "migratedToAppGroup") else { return }
-        let old = UserDefaults.standard
-        for key in [notesKey, "isLightMode", "workColorHex", "fontSize", "cellSize", "swapped", "holidayAllowance"] {
-            if shared.object(forKey: key) == nil, let value = old.object(forKey: key) {
+        var sources: [UserDefaults] = []
+        if groupID != defaultGroupID, let stranded = UserDefaults(suiteName: defaultGroupID) {
+            sources.append(stranded) // newer, so it goes first
+        }
+        sources.append(.standard)
+        for key in savedKeys where shared.object(forKey: key) == nil {
+            if let value = sources.lazy.compactMap({ $0.object(forKey: key) }).first {
                 shared.set(value, forKey: key)
             }
         }

@@ -940,6 +940,16 @@ struct SettingsSheet: View {
 
                 Spacer()
 
+                // Shows whether the home-screen widgets can see the app's notes and settings.
+                HStack(spacing: 8) {
+                    Image(systemName: SharedStore.isShared ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .foregroundColor(SharedStore.isShared ? Color(hex: "34c759") : Color(hex: "ff9f0a"))
+                    Text(SharedStore.isShared ? "Widgets connected" : "Widgets can't see your data. Reinstall with Sideloadly or AltStore.")
+                        .font(.system(size: 12))
+                        .foregroundColor(theme.textSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .center)
+
                 Button("Done") { dismiss() }
                     .font(.system(size: 15, weight: .bold))
                     .foregroundColor(.white)
