@@ -6,6 +6,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.glance.ColorFilter
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.currentState
+import androidx.glance.layout.size
+import com.aaiddan.workcal.R
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.action.actionStartActivity
@@ -317,7 +329,11 @@ private fun WeekContent(d: WidgetData) {
 class MonthWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val d = WidgetData.load(context)
-        provideContent { MonthContent(d) }
+        provideContent {
+            // How many months away from this month the widget is showing (saved per widget).
+            val shown = currentState(MonthOffsetKey) ?: 0
+            MonthContent(d, shown)
+        }
     }
 }
 
@@ -325,22 +341,77 @@ class MonthWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = MonthWidget()
 }
 
+private val MonthOffsetKey = intPreferencesKey("monthOffset")
+private val DeltaKey = ActionParameters.Key<Int>("delta")
+
+/** ‹ and › move by a month; tapping the month name (delta 0) goes back to this month. */
+class ChangeMonthAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val delta = parameters[DeltaKey] ?: 0
+        updateAppWidgetState(context, glanceId) { prefs ->
+            val current = prefs[MonthOffsetKey] ?: 0
+            prefs[MonthOffsetKey] = if (delta == 0) 0 else (current + delta).coerceIn(-24, 24)
+        }
+        MonthWidget().update(context, glanceId)
+    }
+}
+
 @Composable
-private fun MonthContent(d: WidgetData) {
-    val month = YearMonth.from(d.today)
+private fun ArrowButton(d: WidgetData, icon: Int, desc: String, delta: Int) {
+    Box(
+        GlanceModifier
+            .size(36.dp)
+            .cornerRadius(18.dp)
+            .background(d.track)
+            .clickable(actionRunCallback<ChangeMonthAction>(actionParametersOf(DeltaKey to delta))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            provider = ImageProvider(icon),
+            contentDescription = desc,
+            modifier = GlanceModifier.size(20.dp),
+            colorFilter = ColorFilter.tint(ColorProvider(d.fg)),
+        )
+    }
+}
+
+@Composable
+private fun MonthContent(d: WidgetData, shown: Int) {
+    val thisMonth = YearMonth.from(d.today)
+    val month = thisMonth.plusMonths(shown.toLong())
     val offset = month.atDay(1).dayOfWeek.value % 7 // Sunday first
     val len = month.lengthOfMonth()
     val rows = (offset + len + 6) / 7
-    val shiftsLeft = (d.today.dayOfMonth..len).count {
+    val isThisMonth = shown == 0
+    val firstCounted = if (isThisMonth) d.today.dayOfMonth else 1
+    val shifts = (firstCounted..len).count {
         val day = month.atDay(it)
         d.isWork(day) && !d.isHoliday(day)
     }
+    val shiftText = when {
+        isThisMonth && shifts == 1 -> "1 shift left"
+        isThisMonth -> "$shifts shifts left"
+        shifts == 1 -> "1 shift"
+        else -> "$shifts shifts"
+    }
 
     Card(d) {
-        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-            T(month.month.getDisplayName(JTextStyle.FULL, Locale.UK), 18.sp, d.fg, FontWeight.Bold)
-            T("  ${month.year}", 13.sp, d.muted, FontWeight.Bold, modifier = GlanceModifier.defaultWeight())
-            T(if (shiftsLeft == 1) "1 shift left" else "$shiftsLeft shifts left", 12.sp, d.muted, FontWeight.Bold)
+        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            ArrowButton(d, R.drawable.ic_chevron_left, "Previous month", -1)
+            Column(
+                GlanceModifier
+                    .defaultWeight()
+                    .padding(horizontal = 8.dp)
+                    .clickable(actionRunCallback<ChangeMonthAction>(actionParametersOf(DeltaKey to 0))),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                T(
+                    month.month.getDisplayName(JTextStyle.FULL, Locale.UK) + " " + month.year,
+                    17.sp, d.fg, FontWeight.Bold,
+                )
+                T(if (isThisMonth) shiftText else "$shiftText · tap for today", 11.sp, d.muted, FontWeight.Medium)
+            }
+            ArrowButton(d, R.drawable.ic_chevron_right, "Next month", 1)
         }
         Spacer(GlanceModifier.height(6.dp))
         Row(GlanceModifier.fillMaxWidth()) {
@@ -352,7 +423,6 @@ private fun MonthContent(d: WidgetData) {
                 )
             }
         }
-        Spacer(GlanceModifier.height(2.dp))
         for (r in 0 until rows) {
             Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
                 for (c in 0 until 7) {
@@ -373,4 +443,3 @@ private fun MonthContent(d: WidgetData) {
         }
     }
 }
-

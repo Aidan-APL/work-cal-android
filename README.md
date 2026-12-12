@@ -27,6 +27,7 @@ Android version of the Work Cal rota calendar. It's written in Kotlin and Jetpac
 - Tap any day to add a note.
 - Use the 🏖️ Holiday button to mark a day off; it counts against your holiday allowance you have set up.
 - Settings: light or dark mode, number size, cell size and work-day colour.
+- Home-screen widgets: Today, Payday, Holidays left, Next 7 days, and Month (with ‹ › arrows to flip between months). Long-press your home screen › Widgets › Work Cal.
 
 ## Installing on Android
 
