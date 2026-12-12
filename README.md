@@ -1,6 +1,22 @@
-# Work Cal (Android)
+<p align="center">
+  <img src="docs/images/icon.png" width="96" alt="Work Cal icon">
+</p>
 
-**Website & download:** https://aidan-apl.github.io/work-cal-android/
+<h1 align="center">Work Cal (Android)</h1>
+
+<p align="center">
+  <b>Your rota, at a glance.</b><br>
+  <a href="https://aidan-apl.github.io/work-cal-android/">Website</a> ·
+  <a href="https://github.com/Aidan-APL/work-cal-android/releases/latest/download/WorkCal.apk">Download WorkCal.apk</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/screen-main.png" width="200" alt="Month view with work days, payday, holidays and bank holidays">
+  <img src="docs/images/screen-swap.png" width="200" alt="Swap Rota turned on">
+  <img src="docs/images/screen-note.png" width="200" alt="Booking a holiday on a day">
+  <img src="docs/images/screen-light.png" width="200" alt="Light mode with purple work days">
+</p>
+<p align="center"><sub>Month view · Swap Rota · Booking a holiday · Light mode. Screens show example dates and notes.</sub></p>
 
 Android version of the Work Cal rota calendar. It's written in Kotlin and Jetpack Compose.
 
