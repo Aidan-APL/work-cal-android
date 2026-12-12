@@ -21,7 +21,7 @@ To update, install a newer APK over the top. Your notes are kept.
 
 Every push to `main` runs `.github/workflows/build-apk.yml`. It builds a signed release APK and publishes it as a new GitHub Release.
 
-Signing uses four repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. If they're missing, the build still works but uses a throwaway key. With a throwaway key, each new version has to be uninstalled before the next one installs, which deletes your notes.
+
 
 ## Building locally
 
