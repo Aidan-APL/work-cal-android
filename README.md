@@ -2,7 +2,7 @@
 
 Android version of the Work Cal rota calendar. It's written in Kotlin and Jetpack Compose.
 
-- 2-week rota: Wed, Thu, Fri, (Sat off), Sun, Mon, Tue, then a week off. The rota starts on Wed 4 March 2026.
+- 2-week rota for KP night shift: Wed, Thu, Fri, (Sat off), Sun, Mon, Tue, then a week off. The rota starts on Wed 4 March 2026.
 - **Swap Rota** flips which week you're working.
 - UK bank holidays (England & Wales, 2025–2027). They're only marked on work days.
 - Payday is marked on the 18th of each month.
