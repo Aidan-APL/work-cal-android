@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work Cal – your rota at a glance</title>
+<meta name="description" content="Work Cal is a simple Android rota calendar: work days, days off, paydays, bank holidays and booked holidays in one month view.">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0D0F17;
+    --card: #181B26;
+    --line: #272B38;
+    --text: #F2F3F7;
+    --muted: #9AA0AE;
+    --accent: #34C759;
+    --on-accent: #08200F;
+    --blue: #0A84FF;
+    --soft: #142C1D;
+    --soft-text: #8EE6A6;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+  a:hover { color: #6EE08C; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 0; gap: 16px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 20px; }
+  .brand img { width: 40px; height: 40px; border-radius: 10px; }
+  nav.links { display: flex; gap: 20px; flex-wrap: wrap; }
+  nav.links a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; }
+  nav.links a:hover { color: var(--text); }
+
+  .hero {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 48px;
+    padding: 48px 0 72px;
+  }
+  .hero-copy { flex: 1 1 420px; min-width: 0; }
+  .hero-copy img.icon { width: 96px; height: 96px; border-radius: 22px; display: block; margin-bottom: 24px; }
+  h1 { font-size: clamp(40px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 16px; font-weight: 800; }
+  h1 span { color: var(--accent); }
+  .lead { font-size: 19px; color: #C9CDD6; max-width: 36ch; margin: 0 0 28px; }
+  .buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; padding: 0 24px; border-radius: 26px;
+    font-weight: 700; font-size: 16px; text-decoration: none;
+  }
+  .btn.primary { background: var(--accent); color: var(--on-accent); }
+  .btn.primary:hover { background: #4FD872; color: var(--on-accent); }
+  .btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+  .btn.secondary:hover { border-color: var(--accent); color: var(--text); }
+  .small-print { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+  .hero-phone { flex: 0 1 280px; margin: 0 auto; }
+
+  /* ---------- Phone frame (Android style) ---------- */
+  .device {
+    position: relative; width: 100%; max-width: 280px; margin: 0 auto;
+    padding: 3%; border-radius: 13% / 6.2%;
+    background: #050608;
+    box-shadow: 0 0 0 2px #3A3F4A, 0 0 0 4px #14161C, 0 30px 70px rgba(0,0,0,0.6);
+  }
+  .screen {
+    position: relative; overflow: hidden; border-radius: 10.5% / 4.9%;
+    container-type: inline-size; background: #111118;
+    aspect-ratio: 390 / 844;
+  }
+  .camera {
+    position: absolute; top: 3.2cqw; left: 50%; transform: translateX(-50%);
+    width: 3.6cqw; height: 3.6cqw; border-radius: 50%; background: #000;
+    box-shadow: 0 0 0 0.6cqw #0a0a0a; z-index: 5;
+  }
+  .status {
+    position: absolute; top: 0; left: 0; right: 0; height: 10cqw; z-index: 4;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 6cqw; color: #fff;
+    font-size: 3.6cqw; font-weight: 600;
+  }
+  .light .status { color: #000; }
+  .status .icons { display: flex; align-items: center; gap: 1.4cqw; }
+  .status svg { fill: currentColor; height: 3cqw; width: auto; }
+
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; margin: 0 0 12px; line-height: 1.15; }
+  .section-lead { color: var(--muted); font-size: 18px; max-width: 60ch; margin: 0 0 40px; }
+
+  .feature {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 48px;
+    padding: 32px 0;
+  }
+  .feature.flip { flex-direction: row-reverse; }
+  .feature-copy { flex: 1 1 380px; min-width: 0; }
+  .feature-shot { flex: 0 1 250px; margin: 0 auto; }
+  .feature-shot .device { max-width: 250px; }
+  .tag {
+    display: inline-block; font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--soft-text); background: var(--soft);
+    border-radius: 8px; padding: 4px 10px; margin-bottom: 14px;
+  }
+  .feature h3 { font-size: 28px; margin: 0 0 12px; letter-spacing: -0.01em; line-height: 1.2; }
+  .feature p { color: #C9CDD6; font-size: 17px; margin: 0 0 14px; }
+  .feature ul { margin: 0; padding-left: 20px; color: #C9CDD6; }
+  .feature li { margin-bottom: 6px; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;
+  }
+  .card { background: var(--card); border-radius: 20px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); }
+  .card svg { margin-bottom: 14px; }
+
+  ol.steps { counter-reset: step; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  ol.steps li { counter-increment: step; display: flex; gap: 16px; align-items: flex-start; }
+  ol.steps li::before {
+    content: counter(step); flex: 0 0 32px; height: 32px; border-radius: 16px;
+    background: var(--soft); color: var(--soft-text); font-weight: 800;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  ol.steps li div { padding-top: 4px; color: #C9CDD6; }
+  ol.steps strong { color: var(--text); }
+  .install-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .note { margin-top: 24px; background: var(--soft); color: var(--soft-text); border-radius: 16px; padding: 16px 20px; }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  /* ---------- Mock of the app, sized in container units (100cqw = phone width) ---------- */
+  .app {
+    position: absolute; inset: 0; padding-top: 10cqw;
+    display: flex; flex-direction: column;
+    background: linear-gradient(#111118, #0d0d1a);
+    color: #fff; font-size: 3.6cqw; line-height: 1.25;
+  }
+  .app.light { background: linear-gradient(#f2f2f7, #ffffff); color: #000; }
+  .a-head { padding: 4.5cqw 5cqw 3cqw; background: var(--hdr); border-bottom: 1px solid var(--bd); }
+  .a-row { display: flex; align-items: center; justify-content: space-between; }
+  .a-year { font-size: 3.3cqw; font-weight: 600; color: var(--t2); letter-spacing: .03em; }
+  .a-month { font-size: 8.6cqw; font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
+  .a-btns { display: flex; gap: 2cqw; }
+  .a-circle {
+    width: 9.2cqw; height: 9.2cqw; border-radius: 50%; background: var(--btn); border: 1px solid var(--bd);
+    display: flex; align-items: center; justify-content: center; color: var(--t1);
+  }
+  .a-circle svg { width: 4cqw; height: 4cqw; }
+  .a-pills { display: flex; gap: 2cqw; margin-top: 2.6cqw; }
+  .a-pill {
+    flex: 1; height: 9.2cqw; border-radius: 3cqw; background: var(--btn); border: 1px solid var(--bd);
+    display: flex; align-items: center; justify-content: center; font-size: 3.3cqw; font-weight: 600; color: var(--t2);
+  }
+  .a-days { display: grid; grid-template-columns: repeat(7, 1fr); padding: 3cqw 4cqw 1cqw; }
+  .a-days span { text-align: center; font-size: 2.8cqw; font-weight: 600; letter-spacing: .08em; color: var(--t3); }
+  .a-days span.we { color: rgba(255,59,48,.5); }
+  .a-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .8cqw; padding: 0 4cqw 2cqw; }
+  .a-cell {
+    position: relative; height: 11.3cqw; border-radius: 2.6cqw; border: 1px solid transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4cqw;
+    font-size: 3.85cqw;
+  }
+  .a-cell.empty { background: none !important; border-color: transparent !important; }
+  .a-bh { font-size: 1.7cqw; font-weight: 800; color: #5AC8FA; background: rgba(90,200,250,.2); border-radius: .8cqw; padding: 0 .8cqw; line-height: 1.5; }
+  .a-dot { width: 1cqw; height: 1cqw; border-radius: 50%; }
+  .a-ring {
+    position: absolute; inset: -1px; border-radius: 2.6cqw; border: 1px solid rgba(10,132,255,.5);
+    animation: pulse 1.5s ease-out infinite;
+  }
+  @keyframes pulse { from { transform: scale(1); opacity: 1; } to { transform: scale(1.25); opacity: 0; border-width: 1.5cqw; } }
+  @media (prefers-reduced-motion: reduce) { .a-ring { animation: none; opacity: 0; } }
+  .a-legend { display: flex; gap: 3.4cqw; padding: 0 5cqw 2cqw; font-size: 2.8cqw; color: var(--t3); white-space: nowrap; overflow: hidden; }
+  .a-legend i { display: inline-block; width: 3cqw; height: 3cqw; border-radius: .8cqw; margin-right: 1.3cqw; vertical-align: -0.5cqw; }
+  .a-counter { display: flex; align-items: center; gap: 3cqw; padding: 3cqw 5cqw; background: var(--hdr); border-top: 1px solid var(--bd); border-bottom: 1px solid var(--bd); }
+  .a-counter .grow { flex: 1; }
+  .a-counter .top { display: flex; justify-content: space-between; font-size: 3.3cqw; font-weight: 600; margin-bottom: 1.4cqw; }
+  .a-counter .top span:last-child { font-size: 3cqw; font-weight: 500; color: var(--t2); }
+  .a-bar { height: 1.5cqw; border-radius: 1cqw; background: var(--btn); overflow: hidden; }
+  .a-bar div { height: 100%; border-radius: 1cqw; background: #34c759; }
+  .a-left { width: 11.3cqw; padding: 1.4cqw 0; text-align: center; border-radius: 2.6cqw; background: var(--btn); border: 1px solid var(--bd); }
+  .a-left b { display: block; font-size: 4.6cqw; }
+  .a-left span { font-size: 2.5cqw; color: var(--t2); }
+  .a-notes { padding: 3cqw 4cqw 0; flex: 1; overflow: hidden; }
+  .a-notes h6 { margin: 0 0 2cqw; text-align: center; font-size: 2.8cqw; letter-spacing: .08em; color: var(--t3); }
+  .a-note { padding: 3cqw; border-radius: 3.6cqw; background: var(--nbg); border: 1px solid var(--nbd); margin-bottom: 2cqw; }
+  .a-note .when { display: flex; align-items: center; gap: 2cqw; font-size: 3cqw; color: #8e8e93; margin-bottom: 1.4cqw; }
+  .a-note .when b { width: 7.2cqw; height: 7.2cqw; border-radius: 2cqw; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 3cqw; background: linear-gradient(135deg, #0a84ff, #5e5ce6); }
+  .a-note .txt { font-size: 3.6cqw; }
+
+  .a-dim { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
+  .a-sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 3cqw 5cqw 6cqw;
+    background: var(--card2); border-radius: 7cqw 7cqw 0 0;
+  }
+  .a-grab { width: 9cqw; height: 1.2cqw; border-radius: 1cqw; background: rgba(255,255,255,.3); margin: 0 auto 4cqw; }
+  .a-sheet .sub { font-size: 3.1cqw; color: var(--t2); }
+  .a-sheet .big { font-size: 7.2cqw; font-weight: 800; margin-bottom: 4cqw; }
+  .a-hol { display: inline-flex; gap: 1.5cqw; align-items: center; padding: 2cqw 3.6cqw; border-radius: 2.6cqw; background: rgba(255,59,48,.12); border: 1px solid rgba(255,59,48,.3); color: #ff3b30; font-weight: 600; font-size: 3.6cqw; margin-bottom: 4cqw; }
+  .a-field { height: 30cqw; padding: 3.6cqw; border-radius: 3.6cqw; background: var(--btn); border: 1px solid rgba(10,132,255,.5); font-size: 4.1cqw; margin-bottom: 4cqw; }
+  .a-field .caret { display: inline-block; width: 2px; height: 4.4cqw; background: #0a84ff; vertical-align: -0.8cqw; margin-left: 1px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .a-actions { display: flex; gap: 2.6cqw; }
+  .a-actions div { flex: 1; height: 12.8cqw; border-radius: 3.6cqw; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 3.85cqw; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#"><img src="images/icon.png" alt="">Work Cal</a>
+    <nav class="links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/Aidan-APL/work-cal-android">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="hero-copy">
+        <img class="icon" src="images/icon.png" alt="Work Cal app icon: a calendar with work days in green">
+        <h1>Your rota, <span>at a glance.</span></h1>
+        <p class="lead">Work Cal is a simple calendar for Android that shows your work days, days off, paydays, bank holidays and booked holidays, all in one month.</p>
+        <div class="buttons">
+          <a class="btn primary" href="https://github.com/Aidan-APL/work-cal-android/releases/latest/download/WorkCal.apk">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            Download for Android
+          </a>
+          <a class="btn secondary" href="#install">How to install</a>
+          <a class="btn secondary" href="https://github.com/Aidan-APL/work-cal-android">View on GitHub</a>
+        </div>
+        <p class="small-print">Free · Android 8 or later · About 1 MB</p>
+      </div>
+      <div class="hero-phone">
+        <div class="device"><div class="screen" data-mock="main" role="img" aria-label="Work Cal showing December 2026, with work days in green, payday on the 18th, holidays booked on the 23rd and 24th, and bank holidays on the 25th and 28th"></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Built around your rota</h2>
+    <p class="section-lead">Work Cal is set up for a two-week rota: Wednesday to Tuesday on with Saturday off, then a full week off. Open it and you can see straight away when you're in.</p>
+
+    <div class="feature">
+      <div class="feature-copy">
+        <span class="tag">Month view</span>
+        <h3>Every shift, worked out for you</h3>
+        <p>Work days are coloured in, days off stay plain, and today pulses so you never lose your place. Swipe left or right to move between months, or tap <strong>Today</strong> to jump back.</p>
+        <ul>
+          <li><span class="swatch" style="background:#FFD60A"></span>Payday on the 18th, every month</li>
+          <li><span class="swatch" style="background:#5AC8FA"></span>UK bank holidays marked <strong>BH</strong> when they fall on a work day</li>
+          <li><span class="swatch" style="background:#FF3B30"></span>Booked holidays in red</li>
+        </ul>
+      </div>
+      <div class="feature-shot"><div class="device"><div class="screen" data-mock="main" role="img" aria-label="The December month view"></div></div></div>
+    </div>
+
+    <div class="feature flip">
+      <div class="feature-copy">
+        <span class="tag">Swap rota</span>
+        <h3>On the other week? One tap.</h3>
+        <p>If you're on the opposite week to the default pattern, tap <strong>Swap Rota</strong> and the whole calendar flips. Saturdays stay off either way, and it remembers your choice.</p>
+      </div>
+      <div class="feature-shot"><div class="device"><div class="screen" data-mock="swap" role="img" aria-label="December with Swap Rota turned on, showing the opposite weeks as work days"></div></div></div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-copy">
+        <span class="tag">Notes &amp; holidays</span>
+        <h3>Book time off in a tap</h3>
+        <p>Tap any day to add a note: a shift swap, an appointment, a night out. Tap <strong>🏖️ Holiday</strong> to book it as annual leave.</p>
+        <ul>
+          <li>Your holiday allowance counts down as you book days</li>
+          <li>The bar turns yellow, then red, as you run low</li>
+          <li>Tap the number left to set your own allowance</li>
+          <li>This month's notes are listed under the calendar</li>
+        </ul>
+      </div>
+      <div class="feature-shot"><div class="device"><div class="screen" data-mock="note" role="img" aria-label="The note sheet for Wednesday 23 December with Holiday entered"></div></div></div>
+    </div>
+
+    <div class="feature flip">
+      <div class="feature-copy">
+        <span class="tag">Settings</span>
+        <h3>Make it yours</h3>
+        <p>Switch between light and dark mode, pick from eight colours for your work days, and make the numbers and day boxes bigger or smaller to suit your phone.</p>
+      </div>
+      <div class="feature-shot"><div class="device"><div class="screen" data-mock="light" role="img" aria-label="Work Cal in light mode with purple work days"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <h2>Your calendar stays on your phone</h2>
+    <p class="section-lead">Work Cal doesn't even ask for permission to use the internet, so nothing you add can leave your phone.</p>
+    <div class="grid">
+      <div class="card">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <h3>No account</h3>
+        <p>No sign-up, no login, no email address.</p>
+      </div>
+      <div class="card">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+        <h3>Stored on your phone</h3>
+        <p>Your notes, holidays and settings are saved only on your phone.</p>
+      </div>
+      <div class="card">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+        <h3>No ads or tracking</h3>
+        <p>Nothing is collected, shared or sold.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install it on your phone</h2>
+    <p class="section-lead">Work Cal isn't on Google Play, so you install it yourself. It takes about a minute. You'll need Android 8 or later.</p>
+    <div class="install-grid">
+      <div class="card">
+        <h3>Android</h3>
+        <ol class="steps">
+          <li><div>On your Android phone, tap <a href="https://github.com/Aidan-APL/work-cal-android/releases/latest/download/WorkCal.apk"><strong>Download WorkCal.apk</strong></a>.</div></li>
+          <li><div>Open the download. If Android asks, allow <strong>Install unknown apps</strong> for your browser, then tap <strong>Install</strong>.</div></li>
+          <li><div>If Play Protect says it doesn't recognise the app, tap <strong>More details › Install anyway</strong>. This happens because it isn't from Google Play.</div></li>
+        </ol>
+        <p style="margin: 18px 0 0"><a class="btn primary" href="https://github.com/Aidan-APL/work-cal-android/releases/latest/download/WorkCal.apk">Download for Android</a></p>
+      </div>
+      <div class="card">
+        <h3>Updating</h3>
+        <ol class="steps">
+          <li><div>Come back to this page and download the latest <strong>WorkCal.apk</strong>.</div></li>
+          <li><div>Open it and tap <strong>Update</strong>. It installs over the top.</div></li>
+          <li><div>Your notes, holidays and settings stay as they were.</div></li>
+        </ol>
+        <p style="margin: 18px 0 0; color: var(--muted)">Every version is listed on the <a href="https://github.com/Aidan-APL/work-cal-android/releases">Releases</a> page.</p>
+      </div>
+    </div>
+    <p class="note">Uninstalling Work Cal deletes your notes and holidays, so install updates over the top instead of removing the app first.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Work Cal · Screens show example dates and notes.</span>
+    <a href="https://github.com/Aidan-APL/work-cal-android">Source code on GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Same rota as the app: anchor Wed 4 Mar 2026, 14-day cycle.
+  var ANCHOR = Date.UTC(2026, 2, 4);
+  var WORK = [0, 1, 2, 4, 5, 6];
+  var BANK = ["2026-12-25", "2026-12-28", "2027-01-01"];
+
+  function isWork(y, m, d, swapped) {
+    var t = Date.UTC(y, m, d);
+    var diff = Math.round((t - ANCHOR) / 864e5);
+    var pos = ((diff % 14) + 14) % 14;
+    var w = WORK.indexOf(pos) >= 0;
+    var sat = new Date(t).getUTCDay() === 6;
+    return swapped ? (!sat && !w) : w;
+  }
+  function rgba(hex, a) {
+    var n = parseInt(hex.replace("#", ""), 16);
+    return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")";
+  }
+  function key(y, m, d) {
+    return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  }
+
+  var STATUS = '<div class="status" aria-hidden="true"><span>9:41</span><span class="icons">' +
+    '<svg viewBox="0 0 16 12"><path d="M8 2.2c2.4 0 4.6.9 6.3 2.5l1.2-1.3C13.5 1.5 10.9.4 8 .4S2.5 1.5.5 3.4l1.2 1.3C3.4 3.1 5.6 2.2 8 2.2zm0 3.6c1.4 0 2.7.5 3.7 1.4l1.2-1.3C11.6 4.7 9.9 4 8 4s-3.6.7-4.9 1.9l1.2 1.3c1-.9 2.3-1.4 3.7-1.4zM8 9.4c.5 0 1 .2 1.3.5L8 11.6 6.7 9.9c.3-.3.8-.5 1.3-.5z"/></svg>' +
+    '<svg viewBox="0 0 14 12"><path d="M14 0v12H0z"/></svg>' +
+    '<svg viewBox="0 0 8 14"><rect x="0" y="1.5" width="8" height="12.5" rx="1.5"/><rect x="2.5" y="0" width="3" height="2" rx=".5"/></svg>' +
+    '</span></div><span class="camera" aria-hidden="true"></span>';
+
+  var CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+  var CHEV_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+  var GEAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
+
+  function render(el, o) {
+    var light = !!o.light;
+    var work = o.work || "#34c759";
+    var y = 2026, m = 11, today = 10;
+    var notes = o.notes;
+    var vars = light
+      ? "--hdr:#f2f2f7;--bd:rgba(60,60,67,.15);--btn:rgba(60,60,67,.1);--t1:#000;--t2:rgba(60,60,67,.6);--t3:rgba(60,60,67,.4);--nbg:rgba(0,0,0,.05);--nbd:rgba(0,0,0,.08);--card2:#fff;"
+      : "--hdr:rgba(255,255,255,.03);--bd:rgba(255,255,255,.08);--btn:rgba(255,255,255,.08);--t1:#fff;--t2:rgba(255,255,255,.4);--t3:rgba(255,255,255,.25);--nbg:rgba(255,255,255,.05);--nbd:rgba(255,255,255,.08);--card2:#1e1e35;";
+
+    var h = '<div class="app' + (light ? ' light' : '') + '" style="' + vars + '">';
+    h += '<div class="a-head"><div class="a-row"><div><div class="a-year">2026</div><div class="a-month">December</div></div>';
+    h += '<div class="a-btns"><div class="a-circle">' + CHEV_L + '</div><div class="a-circle">' + CHEV_R + '</div><div class="a-circle" style="color:var(--t2)">' + GEAR + '</div></div></div>';
+    var swapStyle = o.swapped ? ' style="color:' + work + ';background:' + rgba(work, .15) + ';border-color:' + rgba(work, .4) + '"' : '';
+    h += '<div class="a-pills"><div class="a-pill">Today</div><div class="a-pill"' + swapStyle + '>⇄&nbsp; Swap Rota</div></div></div>';
+
+    h += '<div class="a-days">' + ["SUN","MON","TUE","WED","THU","FRI","SAT"].map(function (d, i) {
+      return '<span' + (i === 0 || i === 6 ? ' class="we"' : '') + '>' + d + '</span>';
+    }).join("") + '</div>';
+
+    var first = new Date(Date.UTC(y, m, 1)).getUTCDay();
+    var days = 31, total = Math.ceil((first + days) / 7) * 7;
+    h += '<div class="a-grid">';
+    for (var i = 0; i < total; i++) {
+      var d = i - first + 1;
+      if (d < 1 || d > days) { h += '<div class="a-cell empty"></div>'; continue; }
+      var k = key(y, m, d), w = isWork(y, m, d, o.swapped), isToday = d === today;
+      var pay = d === 18, bh = w && BANK.indexOf(k) >= 0, note = notes[k] || "";
+      var hol = note.indexOf("🏖️ Holiday") === 0;
+      var bg, bd, tc;
+      if (hol) bg = "rgba(255,59,48,.2)";
+      else if (pay && w) bg = "rgba(255,214,10,.2)";
+      else if (pay) bg = "rgba(255,214,10,.15)";
+      else if (bh) bg = "rgba(90,200,250,.15)";
+      else if (w) bg = rgba(work, isToday ? .3 : .18);
+      else if (isToday) bg = "#0a84ff";
+      else if (note) bg = light ? "rgba(0,0,0,.06)" : "rgba(255,255,255,.1)";
+      else bg = light ? "rgba(0,0,0,.04)" : "rgba(255,255,255,.04)";
+      if (hol) bd = "rgba(255,59,48,.5)";
+      else if (pay) bd = "rgba(255,214,10,.5)";
+      else if (bh) bd = "rgba(90,200,250,.4)";
+      else if (isToday && w) bd = work;
+      else if (isToday) bd = "#0a84ff";
+      else if (w) bd = rgba(work, .4);
+      else bd = "transparent";
+      if (hol) tc = "#ff3b30";
+      else if (pay) tc = "#ffd60a";
+      else if (bh) tc = "#5ac8fa";
+      else if (w) tc = isToday ? (light ? "#000" : "#fff") : work;
+      else if (isToday) tc = "#fff";
+      else tc = light ? "rgba(0,0,0,.75)" : "rgba(255,255,255,.85)";
+      var weight = (w || isToday) ? 700 : 400;
+      h += '<div class="a-cell" style="background:' + bg + ';border-color:' + bd + ';color:' + tc + ';font-weight:' + weight + (isToday ? ';border-width:2px' : '') + '">';
+      if (isToday) h += '<span class="a-ring"></span>';
+      h += '<span>' + d + '</span>';
+      if (bh) h += '<span class="a-bh">BH</span>';
+      if (note) h += '<span class="a-dot" style="background:' + (pay ? "rgba(255,214,10,.8)" : w ? rgba(work, .8) : "#0a84ff") + '"></span>';
+      h += '</div>';
+    }
+    h += '</div>';
+
+    h += '<div class="a-legend"><span><i style="background:' + work + '"></i>Work</span><span><i style="background:' + (light ? "#e8e8ed" : "rgba(255,255,255,.12)") + '"></i>Day off</span><span><i style="background:#ffd60a"></i>Payday</span><span><i style="background:#5ac8fa"></i>Bank Holiday</span></div>';
+
+    var used = Object.keys(notes).filter(function (k) { return notes[k].indexOf("🏖️ Holiday") === 0; }).length;
+    h += '<div class="a-counter"><span style="font-size:5cqw">🏖️</span><div class="grow"><div class="top"><span>Holiday Allowance</span><span>' + used + ' / 18 used</span></div><div class="a-bar"><div style="width:' + (used / 18 * 100) + '%"></div></div></div><div class="a-left"><b>' + (18 - used) + '</b><span>left</span></div></div>';
+
+    h += '<div class="a-notes"><h6>NOTES THIS MONTH</h6>';
+    Object.keys(notes).sort().forEach(function (k) {
+      var dd = +k.slice(8);
+      var wd = new Date(Date.UTC(y, m, dd)).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+      h += '<div class="a-note"><div class="when"><b>' + dd + '</b>' + wd + '</div><div class="txt">' + notes[k] + '</div></div>';
+    });
+    h += '</div>';
+
+    if (o.sheet) {
+      h += '<div class="a-dim"></div><div class="a-sheet"><div class="a-grab"></div>';
+      h += '<div class="sub">December 2026</div><div class="big">Wednesday 23</div>';
+      h += '<div class="a-hol">🏖️ Holiday</div>';
+      h += '<div class="a-field">🏖️ Holiday<span class="caret"></span></div>';
+      h += '<div class="a-actions"><div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.7)">Cancel</div><div style="background:linear-gradient(90deg,#0a84ff,#5e5ce6);color:#fff;font-weight:800">Save</div></div>';
+      h += '</div>';
+    }
+    h += '</div>' + STATUS;
+    el.innerHTML = h;
+    if (light) el.classList.add("light");
+  }
+
+  var NOTES = {
+    "2026-12-05": "Christmas party 🎄",
+    "2026-12-23": "🏖️ Holiday",
+    "2026-12-24": "🏖️ Holiday"
+  };
+  var mocks = {
+    main: { notes: NOTES },
+    swap: { notes: { "2026-12-16": "Swapped with Dan" }, swapped: true },
+    note: { notes: { "2026-12-05": "Christmas party 🎄", "2026-12-24": "🏖️ Holiday" }, sheet: true },
+    light: { notes: NOTES, light: true, work: "#bf5af2" }
+  };
+  document.querySelectorAll("[data-mock]").forEach(function (el) {
+    render(el, mocks[el.getAttribute("data-mock")]);
+  });
+})();
+</script>
+
+</body>
+</html>

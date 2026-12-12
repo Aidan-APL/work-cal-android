@@ -5,6 +5,9 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "README.md"
   workflow_dispatch:
 
 permissions:
@@ -50,7 +53,7 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleRelease --no-daemon
           mkdir -p out
-          cp app/build/outputs/apk/release/app-release.apk "out/WorkCal-1.0.${{ github.run_number }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk out/WorkCal.apk
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
@@ -64,7 +67,9 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: Work Cal 1.0.${{ github.run_number }}
           body: |
-            Download the .apk below on your Android phone and open it to install.
+            Download **WorkCal.apk** below on your Android phone and open it to install.
             If asked, allow your browser to "Install unknown apps".
+
+            Install guide: https://aidan-apl.github.io/work-cal-android/
           files: out/*.apk
           make_latest: true

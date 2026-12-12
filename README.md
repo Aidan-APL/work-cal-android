@@ -1,5 +1,7 @@
 # Work Cal (Android)
 
+**Website & download:** https://aidan-apl.github.io/work-cal-android/
+
 Android version of the Work Cal rota calendar. It's written in Kotlin and Jetpack Compose.
 
 - 2-week rota for KP night shift: Wed, Thu, Fri, (Sat off), Sun, Mon, Tue, then a week off. The rota starts on Wed 4 March 2026.
@@ -12,7 +14,7 @@ Android version of the Work Cal rota calendar. It's written in Kotlin and Jetpac
 
 ## Installing on Android
 
-1. On your phone, open the **Releases** page of this repo and download the latest `WorkCal-x.y.z.apk`.
+1. On your phone, open the **Releases** page of this repo and download the latest `WorkCal.apk`.
 2. Open the downloaded file. If Android asks, allow your browser or Files app to **Install unknown apps**.
 3. If Play Protect warns you about an unknown app, tap **Install anyway**. This happens because the app isn't from the Play Store.
 
