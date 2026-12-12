@@ -18,6 +18,12 @@
 </p>
 <p align="center"><sub>Month view · Swap Rota · Booking a holiday · Light mode. Screens show example dates and notes.</sub></p>
 
+<h3 align="center">Home-screen widgets</h3>
+<p align="center">
+  <img src="docs/images/widgets.png" width="620" alt="Work Cal widgets: Today, Payday, Next 7 days, Holidays left and Month">
+</p>
+<p align="center"><sub>Today · Payday · Holidays left · Next 7 days · Month (tap ‹ › to change month). In dark or light, to match the app.</sub></p>
+
 Android version of the Work Cal rota calendar. It's written in Kotlin and Jetpack Compose.
 
 - 2-week rota for KP night shift: Wed, Thu, Fri, (Sat off), Sun, Mon, Tue, then a week off. The rota starts on Wed 4 March 2026.
