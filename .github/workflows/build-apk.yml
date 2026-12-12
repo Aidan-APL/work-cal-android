@@ -8,10 +8,16 @@ on:
     paths-ignore:
       - "docs/**"
       - "README.md"
+      - "ios/**"
+      - ".github/workflows/build-ipa.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-files
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -61,15 +67,27 @@ jobs:
           name: WorkCal-apk
           path: out/*.apk
 
+      - name: Carry over the latest iPhone build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Keep WorkCal.ipa in the newest release so both download links keep working.
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern WorkCal.ipa --dir out \
+            || echo "No WorkCal.ipa in the previous release yet."
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Work Cal 1.0.${{ github.run_number }}
           body: |
-            Download **WorkCal.apk** below on your Android phone and open it to install.
+            **Android:** download **WorkCal.apk** below on your phone and open it to install.
             If asked, allow your browser to "Install unknown apps".
 
+            **iPhone:** download **WorkCal.ipa** and install it with Sideloadly or AltStore.
+
             Install guide: https://aidan-apl.github.io/work-cal-android/
-          files: out/*.apk
+          files: |
+            out/*.apk
+            out/*.ipa
           make_latest: true

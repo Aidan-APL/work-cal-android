@@ -8,3 +8,10 @@ local.properties
 *.keystore
 captures/
 .cxx/
+
+# iOS / Xcode
+xcuserdata/
+ios/build/
+DerivedData/
+*.ipa
+*.xcuserstate

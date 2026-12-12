@@ -2,12 +2,13 @@
   <img src="docs/images/icon.png" width="96" alt="Work Cal icon">
 </p>
 
-<h1 align="center">Work Cal (Android)</h1>
+<h1 align="center">Work Cal</h1>
 
 <p align="center">
   <b>Your rota, at a glance.</b><br>
   <a href="https://aidan-apl.github.io/work-cal-android/">Website</a> ·
-  <a href="https://github.com/Aidan-APL/work-cal-android/releases/latest/download/WorkCal.apk">Download WorkCal.apk</a>
+  <a href="https://github.com/Aidan-APL/work-cal-android/releases/latest/download/WorkCal.apk">Download for Android (WorkCal.apk)</a> ·
+  <a href="https://github.com/Aidan-APL/work-cal-android/releases/latest/download/WorkCal.ipa">Download for iPhone (WorkCal.ipa)</a>
 </p>
 
 <p align="center">
@@ -24,7 +25,12 @@
 </p>
 <p align="center"><sub>Today · Payday · Holidays left · Next 7 days · Month (tap ‹ › to change month). In dark or light, to match the app.</sub></p>
 
-Android version of the Work Cal rota calendar. It's written in Kotlin and Jetpack Compose.
+The Work Cal rota calendar for Android and iPhone.
+
+- **Android** (`app/`): Kotlin and Jetpack Compose.
+- **iPhone** (`ios/`): SwiftUI, with WidgetKit for the widgets. Needs iOS 17.6 or later.
+
+Both apps work the same way:
 
 - 2-week rota for KP night shift: Wed, Thu, Fri, (Sat off), Sun, Mon, Tue, then a week off. The rota starts on Wed 4 March 2026.
 - **Swap Rota** flips which week you're working.
@@ -33,7 +39,9 @@ Android version of the Work Cal rota calendar. It's written in Kotlin and Jetpac
 - Tap any day to add a note.
 - Use the 🏖️ Holiday button to mark a day off; it counts against your holiday allowance you have set up.
 - Settings: light or dark mode, number size, cell size and work-day colour.
-- Home-screen widgets: Today, Payday, Holidays left, Next 7 days, and Month (with ‹ › arrows to flip between months). Long-press your home screen › Widgets › Work Cal.
+- Home-screen widgets: Today, Payday, Holidays left, Next 7 days, and Month (with ‹ › arrows to flip between months).
+  - Android: long-press your home screen › Widgets › Work Cal.
+  - iPhone: long-press your Home Screen › Edit › Add Widget › Work Cal.
 
 ## Installing on Android
 
@@ -43,12 +51,26 @@ Android version of the Work Cal rota calendar. It's written in Kotlin and Jetpac
 
 To update, install a newer APK over the top. Your notes are kept.
 
+## Installing on iPhone
+
+Work Cal isn't on the App Store, so you sideload it from a computer.
+
+1. Download the latest [`WorkCal.ipa`](https://github.com/Aidan-APL/work-cal-android/releases/latest/download/WorkCal.ipa).
+2. Install it with [Sideloadly](https://sideloadly.io) or [AltStore](https://altstore.io), signing in with your Apple ID.
+3. On the iPhone, go to **Settings › General › VPN & Device Management**, tap your Apple ID and tap **Trust**. You may also need to turn on **Developer Mode** in **Settings › Privacy & Security**.
+
+With a free Apple ID, sideloaded apps stop opening after 7 days until you refresh them. AltStore can do that for you automatically. To update, install a newer IPA the same way with the same Apple ID; your notes are kept.
+
 ## How builds work
 
-Every push to `main` runs `.github/workflows/build-apk.yml`. It builds a signed release APK and publishes it as a new GitHub Release.
+- **Android:** a push that changes the Android app runs `.github/workflows/build-apk.yml`. It builds a signed release APK and publishes it as a new GitHub Release, bringing the latest `WorkCal.ipa` along with it.
+- **iPhone:** a push that changes `ios/` runs `.github/workflows/build-ipa.yml` on a GitHub Mac. It builds `WorkCal.ipa` and adds it to the latest release. The IPA isn't signed for anyone in particular; Sideloadly or AltStore sign it with your own Apple ID when you install it.
+
+Changes to the website (`docs/`) or this README don't start a build.
 
 
 
 ## Building locally
 
-Open the folder in Android Studio, then choose **Build > Build App Bundle(s) / APK(s) > Build APK(s)**.
+- **Android:** open the folder in Android Studio, then choose **Build > Build App Bundle(s) / APK(s) > Build APK(s)**.
+- **iPhone:** open `ios/Work Cal.xcodeproj` in Xcode 26 or later, choose your team under **Signing & Capabilities** for both targets, and run it on your phone.

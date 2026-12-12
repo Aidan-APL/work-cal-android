@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Work Cal – your rota at a glance</title>
-<meta name="description" content="Work Cal is a simple Android rota calendar: work days, days off, paydays, bank holidays and booked holidays in one month view.">
+<meta name="description" content="Work Cal is a simple rota calendar for Android and iPhone: work days, days off, paydays, bank holidays and booked holidays in one month view.">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -236,16 +236,20 @@
       <div class="hero-copy">
         <img class="icon" src="images/icon.png" alt="Work Cal app icon: a golden crisp packet with a calendar in its window">
         <h1>Your rota, <span>at a glance.</span></h1>
-        <p class="lead">Work Cal is a simple calendar for Android that shows your work days, days off, paydays, bank holidays and booked holidays, all in one month.</p>
+        <p class="lead">Work Cal is a simple calendar for Android and iPhone that shows your work days, days off, paydays, bank holidays and booked holidays, all in one month.</p>
         <div class="buttons">
           <a class="btn primary" href="https://github.com/Aidan-APL/work-cal-android/releases/latest/download/WorkCal.apk">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
             Download for Android
           </a>
+          <a class="btn primary" href="https://github.com/Aidan-APL/work-cal-android/releases/latest/download/WorkCal.ipa">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            Download for iPhone
+          </a>
           <a class="btn secondary" href="#install">How to install</a>
           <a class="btn secondary" href="https://github.com/Aidan-APL/work-cal-android">View on GitHub</a>
         </div>
-        <p class="small-print">Free · Android 8 or later · About 1 MB</p>
+        <p class="small-print">Free · Android 8 or later · iPhone with iOS 17.6 or later (installed with Sideloadly or AltStore) · About 1 MB</p>
       </div>
       <div class="hero-phone">
         <div class="device"><div class="screen" data-mock="main" role="img" aria-label="Work Cal showing December 2026, with work days in green, payday on the 18th, holidays booked on the 23rd and 24th, and bank holidays on the 25th and 28th"></div></div>
@@ -311,14 +315,14 @@
 <section id="widgets">
   <div class="wrap">
     <h2>Widgets for your home screen</h2>
-    <p class="section-lead">See your rota without opening the app. Long-press an empty spot on your home screen, tap <strong>Widgets</strong>, then pick from <strong>Work Cal</strong>. They follow your settings, including Swap Rota, light or dark mode and your work colour.</p>
+    <p class="section-lead">See your rota without opening the app, on Android and iPhone. On Android, long-press an empty spot on your home screen, tap <strong>Widgets</strong>, then pick <strong>Work Cal</strong>. On iPhone, long-press the Home Screen, tap <strong>Edit › Add Widget</strong>, then pick <strong>Work Cal</strong>. They follow your settings, including Swap Rota, light or dark mode and your work colour.</p>
     <img src="images/widgets.png" alt="Work Cal widgets in dark and light: Today, Payday, Next 7 days, Holidays left and a Month calendar with arrows" style="display: block; width: 100%; max-width: 836px; height: auto; margin: 0 auto 32px">
     <div class="grid">
-      <div class="card"><h3>Today <span style="color: var(--muted); font-weight: 500">· 2×2</span></h3><p>Work day or day off, which shift of six you're on, and when your next shift is.</p></div>
-      <div class="card"><h3>Payday <span style="color: var(--muted); font-weight: 500">· 2×2</span></h3><p>A countdown to the 18th.</p></div>
-      <div class="card"><h3>Holidays left <span style="color: var(--muted); font-weight: 500">· 2×2</span></h3><p>Days left of your allowance. The bar turns yellow, then red, as you run low.</p></div>
-      <div class="card"><h3>Next 7 days <span style="color: var(--muted); font-weight: 500">· 4×2</span></h3><p>The week ahead, with paydays, holidays and bank holidays marked.</p></div>
-      <div class="card"><h3>Month <span style="color: var(--muted); font-weight: 500">· 4×4</span></h3><p>The whole month. Tap ‹ or › to flip months, or tap the month name to jump back to today.</p></div>
+      <div class="card"><h3>Today <span style="color: var(--muted); font-weight: 500">· 2×2 · iPhone small</span></h3><p>Work day or day off, which shift of six you're on, and when your next shift is.</p></div>
+      <div class="card"><h3>Payday <span style="color: var(--muted); font-weight: 500">· 2×2 · iPhone small</span></h3><p>A countdown to the 18th.</p></div>
+      <div class="card"><h3>Holidays left <span style="color: var(--muted); font-weight: 500">· 2×2 · iPhone small</span></h3><p>Days left of your allowance. The bar turns yellow, then red, as you run low.</p></div>
+      <div class="card"><h3>Next 7 days <span style="color: var(--muted); font-weight: 500">· 4×2 · iPhone medium</span></h3><p>The week ahead, with paydays, holidays and bank holidays marked.</p></div>
+      <div class="card"><h3>Month <span style="color: var(--muted); font-weight: 500">· 4×4 · iPhone large</span></h3><p>The whole month. Tap ‹ or › to flip months, or tap the month name to jump back to today.</p></div>
     </div>
   </div>
 </section>
@@ -326,7 +330,7 @@
 <section id="privacy">
   <div class="wrap">
     <h2>Your calendar stays on your phone</h2>
-    <p class="section-lead">Work Cal doesn't even ask for permission to use the internet, so nothing you add can leave your phone.</p>
+    <p class="section-lead">Work Cal has no internet features at all. On Android it doesn't even ask for permission to use the internet, so nothing you add can leave your phone.</p>
     <div class="grid">
       <div class="card">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -350,7 +354,7 @@
 <section id="install">
   <div class="wrap">
     <h2>Install it on your phone</h2>
-    <p class="section-lead">Work Cal isn't on Google Play, so you install it yourself. It takes about a minute. You'll need Android 8 or later.</p>
+    <p class="section-lead">Work Cal isn't on Google Play or the App Store, so you install it yourself. It takes a few minutes. You'll need Android 8 or later, or an iPhone with iOS 17.6 or later.</p>
     <div class="install-grid">
       <div class="card">
         <h3>Android</h3>
@@ -362,10 +366,20 @@
         <p style="margin: 18px 0 0"><a class="btn primary" href="https://github.com/Aidan-APL/work-cal-android/releases/latest/download/WorkCal.apk">Download for Android</a></p>
       </div>
       <div class="card">
+        <h3>iPhone</h3>
+        <ol class="steps">
+          <li><div>On a computer, download <a href="https://github.com/Aidan-APL/work-cal-android/releases/latest/download/WorkCal.ipa"><strong>WorkCal.ipa</strong></a> and install <a href="https://sideloadly.io">Sideloadly</a> or <a href="https://altstore.io">AltStore</a>.</div></li>
+          <li><div>Plug in your iPhone, drag <strong>WorkCal.ipa</strong> into Sideloadly (or open it in AltStore) and sign in with your Apple ID.</div></li>
+          <li><div>On your iPhone, open <strong>Settings › General › VPN &amp; Device Management</strong>, tap your Apple ID and tap <strong>Trust</strong>. You may also need to turn on <strong>Developer Mode</strong> in <strong>Settings › Privacy &amp; Security</strong>.</div></li>
+        </ol>
+        <p style="margin: 18px 0 0"><a class="btn primary" href="https://github.com/Aidan-APL/work-cal-android/releases/latest/download/WorkCal.ipa">Download for iPhone</a></p>
+        <p style="margin: 14px 0 0; color: var(--muted); font-size: 14px">With a free Apple ID, apps you install this way stop opening after 7 days until you refresh them in Sideloadly or AltStore. AltStore can refresh them for you.</p>
+      </div>
+      <div class="card">
         <h3>Updating</h3>
         <ol class="steps">
-          <li><div>Come back to this page and download the latest <strong>WorkCal.apk</strong>.</div></li>
-          <li><div>Open it and tap <strong>Update</strong>. It installs over the top.</div></li>
+          <li><div>Come back to this page and download the latest <strong>WorkCal.apk</strong> or <strong>WorkCal.ipa</strong>.</div></li>
+          <li><div>Android: open it and tap <strong>Update</strong>. iPhone: install it again with Sideloadly or AltStore, using the same Apple ID. Either way it goes over the top.</div></li>
           <li><div>Your notes, holidays and settings stay as they were.</div></li>
         </ol>
         <p style="margin: 18px 0 0; color: var(--muted)">Every version is listed on the <a href="https://github.com/Aidan-APL/work-cal-android/releases">Releases</a> page.</p>
